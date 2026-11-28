@@ -1,0 +1,4 @@
+-- Migration already applied to Supabase: foto_divulgacao_inscricao
+alter table public.inscricoes add column if not exists foto_key text unique, add column if not exists foto_nome text, add column if not exists foto_tipo text, add column if not exists foto_bytes integer, add column if not exists aceite_foto integer not null default 0;
+alter table public.inscricoes add constraint inscricoes_foto_consistente check ((foto_key is null and foto_nome is null and foto_tipo is null and foto_bytes is null and aceite_foto=0) or (foto_key is not null and foto_nome is not null and foto_tipo in ('image/jpeg','image/png','image/webp') and foto_bytes between 1 and 5242880 and aceite_foto=1));
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('ryno-fotos','ryno-fotos',false,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do nothing;

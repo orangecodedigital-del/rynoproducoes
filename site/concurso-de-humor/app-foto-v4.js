@@ -1,0 +1,136 @@
+/* Regulamento 2.1 — texto preservado do repositório RYNO. */
+window.RYNO_RULES=[
+{n:1,title:'1. DO OBJETIVO',text:`**1.1.** O 1º Concurso de Humor de Campos é realizado pela RYNO Produções com a finalidade de descobrir, incentivar e valorizar talentos do humor, em apresentações para o público.
+
+**1.2.** O concurso possui uma seletiva online, duas eliminatórias presenciais, uma repescagem e a grande final, todas integrando a edição 2027.
+
+**1.3.** As apresentações presenciais estão previstas para o Canto da Praia, no Farol de São Tomé, Campos dos Goytacazes/RJ, condicionadas à formalização da parceria com o estabelecimento antes da divulgação definitiva.`},
+{n:2,title:'2. DAS INSCRIÇÕES',text:`**2.1.** As inscrições serão gratuitas e realizadas exclusivamente pelo formulário oficial, entre 7 e 18 de dezembro de 2026, em horário de abertura e encerramento divulgado pela organização.
+
+**2.2.** Poderão se inscrever artistas amadores ou profissionais com 18 anos completos ou mais na data da inscrição.
+
+**2.3.** O candidato informará nome completo, nome artístico (se houver), data de nascimento, cidade, WhatsApp, e-mail, perfil do Instagram (se houver) e modalidade de humor.
+
+**2.4.** É obrigatório enviar vídeo de performance própria, com duração máxima de 60 segundos, observando o limite técnico de 20 MB e os formatos MP4, MOV ou WebM.
+
+**2.5.** São aceitas apresentações de stand-up, piadas, imitações, personagens e modalidades compatíveis com o formato e as regras de conteúdo familiar.
+
+**2.6.** Cada pessoa poderá concluir uma única inscrição válida. Inscrições duplicadas não ampliam as chances de classificação.
+
+**2.7.** Antes do envio, o candidato deverá acessar este regulamento, confirmar que o leu e concordar expressamente com suas regras e com o uso da imagem e voz para a execução e divulgação do concurso. Deverá também enviar uma fotografia individual, nítida, em JPG, PNG ou WebP, com até 5 MB, e autorizar expressamente seu uso nas artes de divulgação deste concurso.
+
+**2.8.** A organização avaliará os envios quanto aos requisitos formais e poderá solicitar esclarecimentos por contato cadastrado.`},
+{n:3,title:'3. DA SELETIVA ONLINE',text:`**3.1.** Os vídeos de candidatos considerados aptos serão publicados em Reels no Instagram oficial da RYNO Produções em 19 de dezembro de 2026, em condições de exposição equivalentes.
+
+**3.2.** A votação online ocorrerá por curtidas válidas nos respectivos Reels publicados pela RYNO, com apuração até 5 de janeiro de 2027, em horário previamente comunicado.
+
+**3.3.** Os 12 candidatos com maior número de curtidas válidas estarão classificados para as etapas presenciais.
+
+**3.4.** Os candidatos poderão divulgar livremente seu Reel, compartilhando com amigos, familiares e seguidores.
+
+**3.5.** São proibidas compras comprovadas de curtidas, utilização de robôs e outras manipulações fraudulentas que comprometam a integridade da seleção.
+
+**3.6.** Em caso de empate que afete a 12ª vaga, a organização decidirá por avaliação documentada de criatividade, originalidade e performance humorística, anunciando os critérios e a decisão.
+
+**3.7.** Em caso de desistência antes do início presencial, serão convocados suplentes por ordem de classificação, quando possível.
+
+**3.8.** O Instagram não patrocina, administra nem endossa o concurso.`},
+{n:4,title:'4. DAS APRESENTAÇÕES PRESENCIAIS',text:`**4.1.** A programação presencial está prevista para quatro sábados: 9/1 (1ª Eliminatória), 16/1 (2ª Eliminatória), 23/1 (Repescagem) e 30/1/2027 (Grande Final), com início às 14h.
+
+**4.2.** Cada apresentação, inclusive eventual reapresentação ou duelo, terá duração máxima de 10 minutos por humorista.
+
+**4.3.** A ordem dos artistas será sorteada pela produção e registrada previamente a cada etapa.
+
+**4.4.** Os participantes deverão comparecer no horário de chegada informado pela organização; atrasos poderão comprometer sua participação.
+
+**4.5.** O estabelecimento disponibilizará a estrutura de som conforme acordo com a produção. Não é obrigatório utilizar figurino, cenário ou acessórios.
+
+**4.6.** A organização poderá prever intervalos entre blocos, sem alterar os critérios de classificação.
+
+**4.7.** A interação com a plateia (*crowd work*) é expressamente permitida e incentivada durante a apresentação: o humorista poderá conversar com espectadores, improvisar perguntas, fazer comentários e convidar pessoas a participar espontaneamente, sem limite específico de interações dentro de seus 10 minutos, observadas as regras de respeito e conduta deste regulamento.`},
+{n:5,title:'5. DAS ELIMINATÓRIAS',text:`**5.1.** Os 12 classificados pela seletiva online serão divididos em dois grupos de seis humoristas.
+
+**5.2.** Em cada eliminatória: 1º e 2º colocados avançam diretamente à Grande Final; 3º, 4º e 5º seguem para a Repescagem; o 6º colocado é eliminado.
+
+**5.3.** Após as duas eliminatórias, quatro artistas estarão na Grande Final e seis na Repescagem.`},
+{n:6,title:'6. DA REPESCAGEM',text:`**6.1.** A Repescagem reunirá seis humoristas, que terão direito a uma nova apresentação de até 10 minutos.
+
+**6.2.** Os dois mais votados avançam à Grande Final. Os quatro demais são eliminados.`},
+{n:7,title:'7. DA GRANDE FINAL',text:`**7.1.** A Grande Final reunirá seis humoristas: quatro classificados diretamente nas eliminatórias e dois classificados na repescagem.
+
+**7.2.** Os seis realizarão apresentações individuais de até 10 minutos; encerrada a primeira votação da final, os dois mais votados avançarão ao duelo decisivo.
+
+**7.3.** Os dois finalistas farão uma nova apresentação de até 10 minutos cada, com nova votação independente da anterior.
+
+**7.4.** O mais votado no duelo será declarado campeão e receberá a premiação prevista neste edital.
+
+**7.5.** Em empate relevante para a classificação ou o título, haverá rodada de votação específica entre empatados. Caso seja necessária nova apresentação para desempate, cada humorista terá no máximo 10 minutos; a produção registrará e divulgará o procedimento antes da votação.`},
+{n:8,title:'8. DA VOTAÇÃO POPULAR PRESENCIAL',text:`**8.1.** A votação das etapas presenciais ocorrerá em plataforma digital vinculada ao QR Code oficial divulgado pela RYNO Produções.
+
+**8.2.** O acesso ao link de votação poderá ser compartilhado. Poderão votar pessoas presentes ou externas ao evento, sem necessidade de cadastro, CPF, ingresso ou identificação individual.
+
+**8.3.** Não haverá limite de votos por pessoa: cada visitante poderá votar repetidas vezes enquanto a respectiva votação estiver aberta.
+
+**8.4.** Cada etapa e cada rodada da Grande Final terá contagem própria, iniciada e encerrada pela organização; votos de etapas anteriores não serão transportados para a seguinte.
+
+**8.5.** Não serão considerados votos lançados fora do período autorizado. A organização poderá bloquear tráfego automatizado ou manipulação técnica comprovada, preservando a possibilidade de votos manuais repetidos.
+
+**8.6.** O resultado exibido no painel administrativo será apurado a partir dos registros de votação, com mecanismos de auditoria compatíveis com o sistema adotado.
+
+**8.7.** Em caso de falha técnica relevante, a produção divulgará um procedimento substitutivo antes da proclamação dos resultados, preservando a regra de votos ilimitados e igualdade entre os candidatos.`},
+{n:9,title:'9. DA PREMIAÇÃO',text:`**9.1.** O campeão do 1º Concurso de Humor de Campos receberá R$ 1.000,00 (mil reais).
+
+**9.2.** O prêmio será destinado exclusivamente ao primeiro colocado do duelo decisivo da Grande Final.
+
+**9.3.** O pagamento e sua documentação seguirão as obrigações legais e tributárias aplicáveis; o prazo de pagamento será publicado pela organização antes da abertura das inscrições.
+
+**9.4.** A entrega da premiação e a divulgação do vencedor poderão ser registradas em vídeo e fotografia.`},
+{n:10,title:'10. DO ACESSO DO PÚBLICO',text:`**10.1.** O ingresso previsto para cada encontro é de R$ 10,00 por pessoa, por dia, sujeito à capacidade do local e às condições divulgadas pela organização.
+
+**10.2.** A bilheteria será operada separadamente do consumo do estabelecimento, pela RYNO, com recebimento em dinheiro, Pix, cartão de débito ou crédito.
+
+**10.3.** O consumo de alimentos e bebidas não é obrigatório e será cobrado separadamente pelo estabelecimento.
+
+**10.4.** O público é livre para acompanhar a programação familiar, independentemente da idade, observadas normas de segurança e acompanhamentos de menores aplicáveis.`},
+{n:11,title:'11. DAS REGRAS DE CONDUTA',text:`**11.1.** O evento é familiar. Participantes devem evitar linguagem obscena, palavrões, conteúdo sexual explícito ou inadequado para crianças e outras apresentações incompatíveis com essa classificação.
+
+**11.2.** São proibidas piadas obscenas e manifestações de intolerância ou discriminação, inclusive religiosa, racial, étnica, relacionadas a deficiência, orientação sexual, identidade de gênero, origem ou outras características protegidas, bem como ameaças, violência, assédio e ofensas pessoais degradantes.
+
+**11.3.** A interação espontânea com a plateia (*crowd work*) é permitida e valorizada em todas as etapas presenciais. O humorista pode fazer perguntas, conversar, improvisar, brincar com situações e reagir às respostas do público, desde que respeite os limites deste regulamento.
+
+**11.4.** Ninguém do público será obrigado a responder, subir ao palco ou participar. Caso o espectador não queira interagir, o humorista deverá respeitar a recusa, sem insistência ou constrangimento. São vedados contato físico sem consentimento, exposição vexatória, humilhação ou abordagem invasiva. Entrevistas individuais para divulgação exigem autorização adequada.
+
+**11.5.** Em caso de descumprimento comprovado, a RYNO poderá aplicar advertência ou desclassificação, com registro da ocorrência e, quando possível, oportunidade de manifestação do participante.
+
+**11.6.** O público deverá respeitar as apresentações, a equipe e as regras do estabelecimento.`},
+{n:12,title:'12. DA IMAGEM, VOZ E DIVULGAÇÃO',text:`**12.1.** O participante autoriza, mediante aceite expresso, a captação, edição e publicação de sua imagem, voz e vídeo de inscrição para divulgação, votação, registro e memória deste concurso.
+
+**12.2.** Os vídeos enviados poderão ser publicados nos canais oficiais da RYNO Produções, com nome ou nome artístico informado na inscrição. A foto enviada poderá ser editada para composição das artes de divulgação do concurso, inclusive para anunciar a data e o horário da apresentação, mediante autorização expressa registrada na inscrição.
+
+**12.3.** Os participantes declaram possuir direitos necessários sobre sua apresentação e se responsabilizam por músicas ou materiais de terceiros incluídos sem permissão.
+
+**12.4.** O uso de dados pessoais para publicidade não relacionada ao concurso dependerá de base legal adequada e, quando necessário, consentimento separado e opcional.
+
+**12.5.** Caso alguém do público seja entrevistado, a produção buscará autorização para uso de imagem e voz; para menores, aplicam-se cuidados adicionais com os responsáveis.`},
+{n:13,title:'13. DAS DESISTÊNCIAS E IMPREVISTOS',text:`**13.1.** As desistências deverão ser informadas à RYNO assim que possível.
+
+**13.2.** Antes do início das etapas presenciais, vagas poderão ser preenchidas por suplentes da seletiva online; após o início das eliminatórias, não haverá substituição automática dos classificados.
+
+**13.3.** Em caso de chuva intensa, interrupção de energia, segurança ou outros eventos que inviabilizem a realização, a organização poderá adiar atividades e comunicar as providências para os ingressos.
+
+**13.4.** Alterações de datas, local, horários ou procedimentos serão divulgadas nos canais oficiais, respeitando os direitos dos participantes e do público.`},
+{n:14,title:'14. DAS DISPOSIÇÕES GERAIS',text:`**14.1.** Cada participante declara ter lido e aceito a versão do regulamento identificada e registrada no momento da inscrição.
+
+**14.2.** Não haverá cobrança de taxa de inscrição; despesas pessoais de deslocamento, alimentação e hospedagem correm por conta dos participantes, salvo acordo expresso.
+
+**14.3.** Patrocinadores não influenciarão a votação, a seleção ou a definição do vencedor.
+
+**14.4.** Casos omissos serão analisados pela organização com transparência, critérios objetivos e igualdade de tratamento.
+
+**14.5.** Esta é uma minuta operacional para conferência final antes da publicação oficial. A organização deverá divulgar a versão definitiva antes de abrir o formulário ao público.`}
+];
+
+/* Edite apenas esta lista para inserir as marcas confirmadas. Ex.: {name:'Empresa',logo:'assets/empresa.webp',url:'https://...'} */
+window.RYNO_SPONSORS=[];
+
+(()=>{'use strict';const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const emb=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');const rules=window.RYNO_RULES||[];const box=$('#reg-contents'),index=$('#reg-index'),read=$('#read-confirm'),fields=$('#registration-fields');for(const r of rules){const part=document.createElement('section');part.className='rule-part';part.id='reg-'+r.n;part.innerHTML='<h3>'+esc(r.title)+'</h3>'+r.text.split(/\n\n/).map(t=>'<p>'+emb(t)+'</p>').join('');box.appendChild(part);const a=document.createElement('a');a.href='#'+part.id;a.textContent=r.title;a.addEventListener('click',e=>{e.preventDefault();box.scrollTo({top:part.offsetTop-box.firstElementChild.offsetTop,behavior:'smooth'});});index.appendChild(a)}let readEnd=false,accepted=false,verifiedVideo=null,verifiedPhoto=null,photoURL=null,busy=false,submitted=false,availability={ready:false,open:false,testAllowed:false,closed:false};const form=$('#registration-form'),send=$('#submit-demo'),alertBox=$('.form-alert'),testMode=new URLSearchParams(location.search).get('teste')==='1';const maySend=()=>availability.ready&&(testMode?availability.testAllowed:availability.open)&&!availability.closed;function sync(){fields.disabled=!accepted||!maySend()||busy;send.disabled=!accepted||!maySend()||!verifiedVideo||!verifiedPhoto||busy;read.disabled=!readEnd||!maySend()||busy;const lock=$("#registration-lock");lock.hidden=accepted&&maySend()&&!submitted;$("#lock-step-one").classList.toggle("done",readEnd);$("#lock-step-two").classList.toggle("done",accepted);$("#lock-availability").textContent=availability.closed?"As inscrições foram encerradas.":!availability.ready?"Aguardando conexão com o sistema.":testMode&&!availability.testAllowed?"Modo de teste: entre na área da produção.":!maySend()?"As inscrições oficiais abrem em 7 de dezembro de 2026.":"";$("#read-hint").textContent=accepted?"Leitura confirmada!":readEnd?(maySend()?"Você chegou ao fim. Clique no botão abaixo para liberar sua inscrição.":"Leitura concluída. Aguarde a abertura das inscrições."):"Role o texto dentro do quadro até o final para liberar o botão.";if(submitted)lock.hidden=true;}async function refresh(){try{const r=await fetch('/concurso-de-humor/api/status',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error();availability=await r.json();}catch{availability={ready:false,open:false,testAllowed:false,closed:window.RYNO_REGISTRATION?.closed()||false};}const ribbon=$('.ribbon span');if(ribbon)ribbon.textContent=availability.closed?'INSCRIÇÕES ENCERRADAS':availability.open?'INSCRIÇÕES ABERTAS!':'INSCRIÇÕES EM BREVE!';if(!availability.ready)alertBox.textContent='O sistema de inscrições ainda está sendo configurado.';else if(availability.closed)alertBox.textContent='Inscrições encerradas.';else if(testMode)alertBox.textContent=availability.testAllowed?'Modo de teste da produção: o envio será identificado como teste.':'Modo de teste restrito à produção. Acesse a área da produção primeiro.';else if(!availability.open)alertBox.textContent='Inscrições abertas a partir de 7 de dezembro de 2026.';else if(!submitted)alertBox.textContent='Envie seu formulário e aguarde o número de protocolo.';sync();}function updateRead(){const max=Math.max(0,box.scrollHeight-box.clientHeight);const pct=max?Math.min(100,Math.round(100*box.scrollTop/max)):100;if(rules.length===14&&box.scrollTop+box.clientHeight>=box.scrollHeight-24)readEnd=true;const shown=readEnd?100:Math.min(99,pct);$('#read-meter-fill').style.width=shown+'%';$('.read-meter').setAttribute('aria-valuenow',String(shown));$('#read-progress').textContent=readEnd?'100% · Final do regulamento alcançado. Confirme a leitura abaixo.':shown+'% · Continue rolando dentro do quadro abaixo.';sync()}box.addEventListener('scroll',updateRead,{passive:true});window.addEventListener('resize',updateRead);$('#go-regulation').addEventListener('click',()=>{const target=readEnd?$('.reg-end'):$('.reading-guide');target.scrollIntoView({behavior:'smooth',block:'center'});if(!readEnd)box.focus({preventScroll:true});else if(!read.disabled)read.focus({preventScroll:true})});updateRead();read.addEventListener('click',()=>{if(!readEnd||!maySend())return;accepted=true;submitted=false;sync();read.textContent='✓ LEITURA CONFIRMADA';$('#form-message').textContent='✓ Formulário liberado! Preencha os dados, envie sua foto e seu vídeo.';$('#inscricao').scrollIntoView({behavior:'smooth'})});const menu=$('#menu'),toggle=$('#menu-toggle');const close=()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰'};toggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'✕':'☰'});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});const photo=$('#photo-input'),photoStatus=$('#photo-status'),preview=$('#photo-preview');function clearPhoto(){verifiedPhoto=null;preview.hidden=true;preview.removeAttribute('src');if(photoURL){URL.revokeObjectURL(photoURL);photoURL=null}sync()}photo.addEventListener('change',()=>{clearPhoto();const f=photo.files[0];if(!f){photoStatus.textContent='Nenhuma foto selecionada.';return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024||!f.size){photoStatus.textContent='Selecione uma foto JPG, PNG ou WebP de até 5 MB.';photo.value='';return}const url=URL.createObjectURL(f);photoURL=url;const image=new Image();photoStatus.textContent='Verificando foto…';image.onload=()=>{if(photo.files[0]!==f)return;verifiedPhoto=f;preview.src=url;preview.hidden=false;photoStatus.textContent='✓ '+f.name+' · '+image.naturalWidth+' × '+image.naturalHeight+' px · foto selecionada.';sync()};image.onerror=()=>{if(photo.files[0]!==f)return;clearPhoto();photo.value='';photoStatus.textContent='Não foi possível abrir esta foto. Selecione outra imagem.'};image.src=url});const video=$('#video-input'),status=$('#video-status');video.addEventListener('change',()=>{verifiedVideo=null;sync();const f=video.files[0];if(!f){status.textContent='Nenhum vídeo selecionado.';return}if(f.size>20*1024*1024){status.textContent='O vídeo excede o limite de 20 MB previsto no regulamento.';video.value='';return}if(!['video/mp4','video/quicktime','video/webm'].includes(f.type)){status.textContent='Selecione um vídeo válido.';video.value='';return}const v=document.createElement('video'),url=URL.createObjectURL(f);v.preload='metadata';v.onloadedmetadata=()=>{const duration=v.duration;URL.revokeObjectURL(url);if(!Number.isFinite(duration)||duration>60){status.textContent='Duração inválida ou superior a 60 segundos.';video.value=''}else if(video.files[0]===f){verifiedVideo=f;status.textContent='✓ '+f.name+' · '+Math.round(duration)+' s · arquivo verificado neste navegador.';sync();}};v.onerror=()=>{URL.revokeObjectURL(url);status.textContent='Não foi possível ler a duração do vídeo.';video.value=''};v.src=url;status.textContent='Verificando vídeo…'});form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!maySend()||!accepted||verifiedVideo!==video.files[0]||verifiedPhoto!==photo.files[0]||!form.reportValidity())return;const data=new FormData(form);data.set('teste',testMode?'1':'0');data.set('versao','2.2');busy=true;sync();send.textContent='ENVIANDO FOTO, VÍDEO E INSCRIÇÃO…';alertBox.textContent='Aguarde a conclusão do envio. Não feche a página.';try{const r=await fetch('/concurso-de-humor/api/inscricoes',{method:'POST',body:data,credentials:'same-origin'});const result=await r.json();if(!r.ok)throw Error(result.message||'Não foi possível enviar.');form.reset();accepted=false;submitted=true;verifiedVideo=null;clearPhoto();photoStatus.textContent='Nenhuma foto selecionada.';status.textContent='Nenhum vídeo selecionado.';read.textContent='LI O REGULAMENTO COMPLETO ›';alertBox.textContent=(result.teste?'Envio de teste recebido.':'Inscrição recebida com sucesso.')+' Protocolo: '+result.protocolo;$('#form-message').textContent='Envio concluído. Guarde seu protocolo.';}catch(err){alertBox.textContent=err.message||'Falha de conexão. Verifique antes de tentar novamente.';}finally{busy=false;send.textContent='ENVIAR INSCRIÇÃO';sync();}});refresh();setInterval(()=>{if(!busy)refresh()},60000);const grid=$('#partner-grid');for(const [i,s] of (window.RYNO_SPONSORS||[]).filter(x=>x&&x.name&&x.logo).entries()){let slot=grid.children[i];if(!slot){slot=document.createElement('div');slot.className='partner-slot';grid.appendChild(slot)}const img=document.createElement('img');img.alt=s.name;img.src=s.logo;img.loading='lazy';if(/^https?:\/\//i.test(s.url||'')){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer sponsored';a.append(img);slot.replaceChildren(a)}else slot.replaceChildren(img);slot.classList.add('has-sponsor')}})();

@@ -8,7 +8,28 @@ const bad=(message,status=400)=>json({message},status);
 const SB="https://xccodfmxyklkcdrfuggd.supabase.co";
 const BUCKET="ryno-videos";
 function sbHeaders(e,extra={}){const h=new Headers(extra);h.set("apikey",e.RYNO_SUPABASE_SECRET);if(e.RYNO_SUPABASE_SECRET.startsWith("eyJ"))h.set("Authorization","Bearer "+e.RYNO_SUPABASE_SECRET);return h}
-async function sb(e,path,options={}){const r=await fetch(SB+path,{...options,headers:sbHeaders(e,options.headers),redirect:"error"});if(!r.ok)throw Error("Supabase HTTP "+r.status);return r}
+function safeNetworkError(err){
+ const m=String(err?.message||"").toLowerCase();
+ if(err?.name==="AbortError"||/timed? ?out|timeout|deadline/.test(m))return "tempo_limite";
+ if(/dns|resolve|enotfound/.test(m))return "dns";
+ if(/certificate|tls|ssl/.test(m))return "tls";
+ if(/redirect/.test(m))return "redirecionamento";
+ if(/invalid header|header value|invalid character|bytestring/.test(m))return "cabecalho_invalido";
+ if(/network|fetch|connection|connect|socket|internal error/.test(m))return "falha_de_rede";
+ return "excecao_de_conexao";
+}
+async function sb(e,path,options={}){
+ const headers=sbHeaders(e,options.headers);
+ headers.set("Accept","application/json");
+ headers.set("User-Agent","RYNO-Producoes-Server/1.0");
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+ let r;
+ try{r=await fetch(SB+path,{...options,headers,redirect:"manual",signal:ctl.signal})}
+ catch(err){throw Error("RYNO_NETWORK:"+safeNetworkError(err))}
+ finally{clearTimeout(timer)}
+ if(!r.ok)throw Error("Supabase HTTP "+r.status);
+ return r;
+}
 async function db(e,path,body,method="POST"){const rpc=path.startsWith("rpc/");const r=await sb(e,"/rest/v1/"+path,{method,headers:{"Content-Type":"application/json","Prefer":rpc?"return=representation":"return=minimal"},body:JSON.stringify(body)});const raw=await r.text();if(rpc&&!raw)throw Error("RPC sem resposta");return raw?JSON.parse(raw):null}
 async function rows(e,path){return (await sb(e,"/rest/v1/"+path)).json()}
 function objectPath(key){return "/storage/v1/object/"+BUCKET+"/"+key.split("/").map(encodeURIComponent).join("/")}
@@ -33,7 +54,7 @@ async function diagnose(e){
    const r=await sb(e,path);
    if(etapa==="eventos"&&!(await r.json()).length)return {ready:false,etapa:"evento_nao_encontrado"};
    if(etapa==="videos"){const b=await r.json();if(b.public!==false)return {ready:false,etapa:"bucket_nao_privado"};}
- }catch(err){const match=String(err.message||"").match(/^Supabase HTTP (\d{3})$/);return {ready:false,etapa,http:match?Number(match[1]):null};}}
+ }catch(err){const m=String(err.message||""),match=m.match(/^Supabase HTTP (\d{3})$/),network=m.match(/^RYNO_NETWORK:([a-z_]+)$/);return {ready:false,etapa,http:match?Number(match[1]):null,motivo:match?(Number(match[1])>=300&&Number(match[1])<400?"redirecionamento_http":"resposta_http"):network?network[1]:err.name==="SyntaxError"?"resposta_nao_json":safeNetworkError(err)};}}
  return {ready:true,etapa:"ok"};
 }
 async function isReady(e){return (await diagnose(e)).ready}
@@ -70,7 +91,7 @@ async function api(req,e,url){
  if(!["GET","HEAD","POST"].includes(method))return bad("Método não permitido.",405);
  if(method==="POST"&&req.headers.get("Origin")!==url.origin)return bad("Origem inválida.",403);
  const admin=await session(req,e);
- if(path==="status"&&method==="GET"){const diagnostic=await diagnose(e),configured=diagnostic.ready,now=Date.now();return json({ready:configured,closed:now>=CLOSE,open:configured&&now>=OPEN&&now<CLOSE,testAllowed:configured&&admin&&now<CLOSE,admin,etapa:diagnostic.etapa,...(diagnostic.http!==undefined?{http:diagnostic.http}:{})})}
+ if(path==="status"&&method==="GET"){const diagnostic=await diagnose(e),configured=diagnostic.ready,now=Date.now();return json({ready:configured,closed:now>=CLOSE,open:configured&&now>=OPEN&&now<CLOSE,testAllowed:configured&&admin&&now<CLOSE,admin,etapa:diagnostic.etapa,...(diagnostic.http!==undefined?{http:diagnostic.http,motivo:diagnostic.motivo}:{})})}
  if(path==="login"&&method==="POST"){
   if(!await isReady(e))return bad("Área da produção aguardando configuração.",503);
   if(!await limit(req,e,"login",900000,8))return bad("Muitas tentativas. Aguarde 15 minutos.",429);

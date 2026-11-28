@@ -72,7 +72,7 @@ async function upload(req,e,admin){
  if(!teste&&Date.now()<OPEN)return bad("Inscrições em breve.",403);
  const nome=str(d,"nome",150),artistico=str(d,"artistico",150),whatsapp=str(d,"whatsapp",40),email=str(d,"email",200).toLowerCase(),nascimento=str(d,"nascimento",10),cidade=str(d,"cidade",120),instagram=str(d,"instagram",120),modalidade=str(d,"modalidade",50);
  if(nome.length<3||cidade.length<2||!/^\+?[\d\s().-]{10,25}$/.test(whatsapp)||whatsapp.replace(/\D/g,"").length<10||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!validAdult(nascimento)||!["Stand-up","Imitações","Personagem","Piadas","Outro"].includes(modalidade))return bad("Revise os dados obrigatórios. A idade mínima é 18 anos.");
- if(d.get("regulamento")!=="sim"||d.get("imagem")!=="sim"||d.get("versao")!=="2.7")return bad("Atualize a página para ler a versão vigente do regulamento e confirmar o aceite e a autorização de imagem.");
+ if(d.get("regulamento")!=="sim"||d.get("imagem")!=="sim"||d.get("versao")!=="2.8")return bad("Atualize a página para ler a versão vigente do regulamento e confirmar o aceite e a autorização de imagem.");
  if(d.get("aceite_foto")!=="sim")return bad("Autorize o uso da foto nas artes de divulgação.");
  const photo=d.get("foto"),photoTypes={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
  if(!photo||typeof photo==="string"||!photo.size||photo.size>PHOTO_MAX||!photoTypes[photo.type])return bad("Envie uma foto JPG, PNG ou WebP de até 5 MB.");
@@ -88,7 +88,7 @@ async function upload(req,e,admin){
   await sb(e,objectPath(key),{method:"POST",headers:{"Content-Type":v.type,"x-upsert":"false"},body:await v.arrayBuffer()});
   await sb(e,objectPath(photoKey,PHOTO_BUCKET),{method:"POST",headers:{"Content-Type":photo.type,"x-upsert":"false"},body:await photo.arrayBuffer()});
   if(Date.now()>=CLOSE)throw Error("closed");
-  await db(e,"inscricoes",{id,evento:"concurso-de-humor",criado_em:created,teste:teste?1:0,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento:"2.7",aceite_regulamento:1,aceite_imagem:1,aceite_foto:1,foto_key:photoKey,foto_nome:String(photo.name||"foto."+photoTypes[photo.type]).slice(0,180),foto_tipo:photo.type,foto_bytes:photo.size,novidades:d.get("novidades")==="sim"?1:0,video_key:key,video_nome:str({get:()=>v.name},"",180)||"video."+types[v.type],video_tipo:v.type,video_bytes:v.size});
+  await db(e,"inscricoes",{id,evento:"concurso-de-humor",criado_em:created,teste:teste?1:0,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento:"2.8",aceite_regulamento:1,aceite_imagem:1,aceite_foto:1,foto_key:photoKey,foto_nome:String(photo.name||"foto."+photoTypes[photo.type]).slice(0,180),foto_tipo:photo.type,foto_bytes:photo.size,novidades:d.get("novidades")==="sim"?1:0,video_key:key,video_nome:str({get:()=>v.name},"",180)||"video."+types[v.type],video_tipo:v.type,video_bytes:v.size});
  }catch(err){for(const [bucket,k] of [[BUCKET,key],[PHOTO_BUCKET,photoKey]]){try{await sb(e,"/storage/v1/object/"+bucket,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[k]})})}catch{}}if(err.message==="closed")return bad("Inscrições encerradas.",403);throw err}
  return json({protocolo:id,teste},201);
 }

@@ -34,7 +34,7 @@ async function upload(req,e,admin){
  const bytes=new Uint8Array(await v.slice(0,16).arrayBuffer()),box=String.fromCharCode(...bytes.slice(4,8));
  if(v.type==="video/webm"?!(bytes[0]===26&&bytes[1]===69&&bytes[2]===223&&bytes[3]===163):!["ftyp","wide","moov","mdat","free","skip"].includes(box))return bad("O arquivo não parece ser um vídeo válido.");
  const id=crypto.randomUUID(),key="concurso/"+id+"."+types[v.type],created=new Date().toISOString();
- await e.RYNO_VIDEOS.put(key,v.stream(),{httpMetadata:{contentType:v.type}});
+ await e.RYNO_VIDEOS.put(key,await v.arrayBuffer(),{httpMetadata:{contentType:v.type}});
  try{
   if(Date.now()>=CLOSE)throw Error("closed");
   await e.RYNO_DB.prepare("INSERT INTO inscricoes(id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_key,video_nome,video_tipo,video_bytes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,created,teste?1:0,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,"2.1",1,1,d.get("novidades")==="sim"?1:0,key,str({get:()=>v.name},"",180)||"video."+types[v.type],v.type,v.size).run();

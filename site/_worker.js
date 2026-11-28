@@ -139,7 +139,7 @@ export default {
   const url=new URL(request.url);
   if(url.pathname.startsWith(API)){try{return await api(request,env,url)}catch{return bad("Erro no sistema. Tente novamente ou contate a produção.",500)}}
   if(url.pathname===PREFIX+"/producao"){url.pathname=PREFIX+"/producao/";return Response.redirect(url,302)}
-  if(url.pathname.startsWith(PREFIX+"/producao/"))return env.ASSETS.fetch(request);
+  if(url.pathname.startsWith(PREFIX+"/producao/")){const asset=await env.ASSETS.fetch(request);const headers=new Headers(asset.headers);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("Pragma","no-cache");headers.set("X-RYNO-Production-Version","3");return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers})}
   if(url.pathname===PREFIX||url.pathname===PREFIX+"/index.html"){url.pathname=PREFIX+"/";return Response.redirect(url,302)}
   if(!url.pathname.startsWith(PREFIX+"/"))return env.ASSETS.fetch(request);
   if(!["GET","HEAD"].includes(request.method))return new Response("Método não disponível.",{status:405,headers:{Allow:"GET, HEAD"}});

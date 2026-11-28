@@ -109,16 +109,27 @@ async function api(req,e,url){
   const list=await rows(e,"inscricoes?evento=eq.concurso-de-humor&select=id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_nome,video_tipo,video_bytes,status&order=criado_em.desc,id.desc&limit=51&offset="+offset);
   return json({items:list.slice(0,50),next:list.length>50?offset+50:null});
  }
- const match=path.match(/^video\/([a-f0-9-]{36})$/);
+ const match=path.match(/^(video|baixar)\/([a-f0-9-]{36})$/);
  if(match&&["GET","HEAD"].includes(method)){
-  const item=(await rows(e,"inscricoes?evento=eq.concurso-de-humor&id=eq."+encodeURIComponent(match[1])+"&select=video_key,video_tipo&limit=1"))[0];if(!item)return bad("Vídeo não encontrado.",404);
-  const hIn=new Headers();if(req.headers.has("Range"))hIn.set("Range",req.headers.get("Range"));
-  const object=await fetch(SB+"/storage/v1/object/authenticated/"+BUCKET+"/"+item.video_key.split("/").map(encodeURIComponent).join("/"),{method,headers:sbHeaders(e,hIn),redirect:"error"});
-  if(object.status===404)return bad("Vídeo não encontrado.",404);
-  if(!object.ok&&object.status!==416)return bad("Não foi possível carregar o vídeo.",502);
-  const h=new Headers({"Content-Type":item.video_tipo,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline"});
-  for(const k of ["Content-Range","Content-Length","Accept-Ranges"]){const val=object.headers.get(k);if(val)h.set(k,val)}
-  return new Response(method==="HEAD"?null:object.body,{status:object.status,headers:h});
+  const item=(await rows(e,"inscricoes?evento=eq.concurso-de-humor&id=eq."+encodeURIComponent(match[2])+"&select=video_key,video_tipo,video_nome&limit=1"))[0];
+  if(!item)return bad("Vídeo não encontrado.",404);
+  const encoded=item.video_key.split("/").map(encodeURIComponent).join("/");
+  let signed;
+  try{
+   const response=await sb(e,"/storage/v1/object/sign/"+BUCKET+"/"+encoded,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expiresIn:600})});
+   const data=await response.json();
+   const value=data.signedURL||data.signedUrl;
+   if(typeof value!=="string")throw Error("missing signed url");
+   signed=new URL(value.startsWith("/object/sign/")?"/storage/v1"+value:value,SB);
+   if(signed.origin!==SB||!signed.pathname.startsWith("/storage/v1/object/sign/"+BUCKET+"/")||!signed.searchParams.has("token"))throw Error("invalid signed url");
+  }catch{return bad("Não foi possível gerar o acesso temporário ao vídeo. Atualize a página e tente novamente.",502)}
+  if(match[1]==="baixar"){
+   const ext={"video/mp4":".mp4","video/quicktime":".mov","video/webm":".webm"}[item.video_tipo]||"";
+   let name=String(item.video_nome||"video"+ext).replace(/[\u0000-\u001f\u007f/\\]/g,"_").slice(0,180);
+   if(!name.toLowerCase().endsWith(ext))name+=ext;
+   signed.searchParams.set("download",name);
+  }
+  return new Response(null,{status:302,headers:{"Location":signed.href,"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
  }
  return bad("Rota não encontrada.",404);
 }

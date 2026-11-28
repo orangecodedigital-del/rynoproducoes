@@ -9,7 +9,7 @@ const SB="https://xccodfmxyklkcdrfuggd.supabase.co";
 const BUCKET="ryno-videos";
 function sbHeaders(e,extra={}){const h=new Headers(extra);h.set("apikey",e.RYNO_SUPABASE_SECRET);if(e.RYNO_SUPABASE_SECRET.startsWith("eyJ"))h.set("Authorization","Bearer "+e.RYNO_SUPABASE_SECRET);return h}
 async function sb(e,path,options={}){const r=await fetch(SB+path,{...options,headers:sbHeaders(e,options.headers),redirect:"error"});if(!r.ok)throw Error("Supabase HTTP "+r.status);return r}
-async function db(e,path,body,method="POST"){const r=await sb(e,"/rest/v1/"+path,{method,headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)});return r.status===204||r.headers.get("Content-Length")==="0"?null:r.json()}
+async function db(e,path,body,method="POST"){const rpc=path.startsWith("rpc/");const r=await sb(e,"/rest/v1/"+path,{method,headers:{"Content-Type":"application/json","Prefer":rpc?"return=representation":"return=minimal"},body:JSON.stringify(body)});const raw=await r.text();if(rpc&&!raw)throw Error("RPC sem resposta");return raw?JSON.parse(raw):null}
 async function rows(e,path){return (await sb(e,"/rest/v1/"+path)).json()}
 function objectPath(key){return "/storage/v1/object/"+BUCKET+"/"+key.split("/").map(encodeURIComponent).join("/")}
 const ready=e=>Boolean(typeof e.RYNO_SUPABASE_SECRET==="string"&&e.RYNO_SUPABASE_SECRET.length>=20&&typeof e.RYNO_ADMIN_PASSWORD==="string"&&e.RYNO_ADMIN_PASSWORD.length>=8);
@@ -21,7 +21,22 @@ function equal(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.le
 async function session(req,e){if(!ready(e))return false;const token=(req.headers.get("Cookie")||"").split(/;\s*/).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1)||"";const p=token.split(".");if(p.length!==3||!/^\d{13}$/.test(p[0])||Number(p[0])<=Date.now()||!/^[a-f0-9-]{36}$/.test(p[1]))return false;return equal(await signSession(e,p[0]+"."+p[1]),p[2])}
 function cookie(v,age){return COOKIE+"="+v+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+age}
 async function limit(req,e,scope,period,max){const now=Date.now(),slot=Math.floor(now/period),ip=req.headers.get("CF-Connecting-IP")||"unknown",key=scope+":"+slot+":"+await sign(e,ip,"rate");const result=await db(e,"rpc/ryno_limite",{p_chave:key,p_expira:(slot+1)*period});return Number(result)<=max}
-async function isReady(e){if(!ready(e))return false;try{const event=await rows(e,"eventos?slug=eq.concurso-de-humor&select=slug&limit=1");if(!event.length)return false;await rows(e,"inscricoes?select=id&limit=1");await rows(e,"limites?select=chave&limit=1");await sb(e,"/storage/v1/bucket/"+BUCKET);return true}catch{return false}}
+async function diagnose(e){
+ const key=typeof e.RYNO_SUPABASE_SECRET==="string"?e.RYNO_SUPABASE_SECRET:"";
+ if(!key)return {ready:false,etapa:"RYNO_SUPABASE_SECRET_ausente"};
+ if(!key.startsWith("sb_secret_")&&!key.startsWith("eyJ"))return {ready:false,etapa:"tipo_de_chave_incorreto"};
+ if(key!==key.trim())return {ready:false,etapa:"chave_com_espacos"};
+ if(typeof e.RYNO_ADMIN_PASSWORD!=="string"||!e.RYNO_ADMIN_PASSWORD)return {ready:false,etapa:"RYNO_ADMIN_PASSWORD_ausente"};
+ if(e.RYNO_ADMIN_PASSWORD.length<8)return {ready:false,etapa:"senha_menor_que_8"};
+ const checks=[["eventos","/rest/v1/eventos?slug=eq.concurso-de-humor&select=slug&limit=1"],["inscricoes","/rest/v1/inscricoes?select=id&limit=1"],["limites","/rest/v1/limites?select=chave&limit=1"],["videos","/storage/v1/bucket/"+BUCKET]];
+ for(const [etapa,path] of checks){try{
+   const r=await sb(e,path);
+   if(etapa==="eventos"&&!(await r.json()).length)return {ready:false,etapa:"evento_nao_encontrado"};
+   if(etapa==="videos"){const b=await r.json();if(b.public!==false)return {ready:false,etapa:"bucket_nao_privado"};}
+ }catch(err){const match=String(err.message||"").match(/^Supabase HTTP (\d{3})$/);return {ready:false,etapa,http:match?Number(match[1]):null};}}
+ return {ready:true,etapa:"ok"};
+}
+async function isReady(e){return (await diagnose(e)).ready}
 const str=(d,k,n=200)=>{const v=d.get(k);return typeof v==="string"?v.trim().slice(0,n):""};
 function validAdult(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00Z");if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==s)return false;const today=new Date(Date.now()-3*3600000);const cutoff=new Date(Date.UTC(today.getUTCFullYear()-18,today.getUTCMonth(),today.getUTCDate()));return s<=cutoff.toISOString().slice(0,10)&&s>="1900-01-01"}
 async function upload(req,e,admin){
@@ -55,7 +70,7 @@ async function api(req,e,url){
  if(!["GET","HEAD","POST"].includes(method))return bad("Método não permitido.",405);
  if(method==="POST"&&req.headers.get("Origin")!==url.origin)return bad("Origem inválida.",403);
  const admin=await session(req,e);
- if(path==="status"&&method==="GET"){const configured=await isReady(e),now=Date.now();return json({ready:configured,closed:now>=CLOSE,open:configured&&now>=OPEN&&now<CLOSE,testAllowed:configured&&admin&&now<CLOSE,admin})}
+ if(path==="status"&&method==="GET"){const diagnostic=await diagnose(e),configured=diagnostic.ready,now=Date.now();return json({ready:configured,closed:now>=CLOSE,open:configured&&now>=OPEN&&now<CLOSE,testAllowed:configured&&admin&&now<CLOSE,admin,etapa:diagnostic.etapa,...(diagnostic.http!==undefined?{http:diagnostic.http}:{})})}
  if(path==="login"&&method==="POST"){
   if(!await isReady(e))return bad("Área da produção aguardando configuração.",503);
   if(!await limit(req,e,"login",900000,8))return bad("Muitas tentativas. Aguarde 15 minutos.",429);

@@ -1,2 +1,2 @@
 // A interface consulta o servidor; o servidor aplica o prazo oficial.
-(()=>{const start=Date.parse('2026-12-07T00:00:00-03:00'),deadline=Date.parse('2026-12-18T23:59:00-03:00');window.RYNO_REGISTRATION=Object.freeze({start,deadline,closed:()=>Date.now()>=deadline});})();
+(()=>{const start=Date.parse('2026-12-01T00:00:00-03:00'),deadline=Date.parse('2026-12-18T23:59:00-03:00');window.RYNO_REGISTRATION=Object.freeze({start,deadline,closed:()=>Date.now()>=deadline});})();

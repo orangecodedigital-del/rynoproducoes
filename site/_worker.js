@@ -1,7 +1,7 @@
 const PREFIX="/concurso-de-humor";
 
 const API=PREFIX+"/api/";
-const OPEN=Date.parse("2026-12-07T00:00:00-03:00"), CLOSE=Date.parse("2026-12-18T23:59:00-03:00");
+const OPEN=Date.parse("2026-12-01T00:00:00-03:00"), CLOSE=Date.parse("2026-12-18T23:59:00-03:00");
 const MAX=20*1024*1024, COOKIE="__Host-ryno_producao";
 const json=(obj,status=200,extra={})=>new Response(JSON.stringify(obj),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extra}});
 const bad=(message,status=400)=>json({message},status);
@@ -92,6 +92,18 @@ async function upload(req,e,admin){
  }catch(err){for(const [bucket,k] of [[BUCKET,key],[PHOTO_BUCKET,photoKey]]){try{await sb(e,"/storage/v1/object/"+bucket,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[k]})})}catch{}}if(err.message==="closed")return bad("Inscrições encerradas.",403);throw err}
  return json({protocolo:id,teste},201);
 }
+async function cleanupTestMedia(e){
+ try{
+  const pending=await rows(e,"limpeza_testes?select=id,video_key,foto_key&order=criado_em.asc&limit=5");
+  for(const task of pending){
+   try{
+    if(task.video_key)await sb(e,"/storage/v1/object/"+BUCKET,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[task.video_key]})});
+    if(task.foto_key)await sb(e,"/storage/v1/object/"+PHOTO_BUCKET,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[task.foto_key]})});
+    await sb(e,"/rest/v1/limpeza_testes?id=eq."+encodeURIComponent(task.id),{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+   }catch(err){console.warn("Limpeza de teste pendente; tentar novamente na próxima atualização.");}
+  }
+ }catch(err){console.warn("Fila de limpeza indisponível.");}
+}
 async function api(req,e,url){
  if(url.hostname!=="rynoproducoes.pages.dev")return bad("Use o endereço oficial.",403);
  const path=url.pathname.slice(API.length),method=req.method;
@@ -112,6 +124,7 @@ async function api(req,e,url){
  if(path==="inscricoes"&&method==="POST")return upload(req,e,admin);
  if(!admin)return bad("Acesso restrito à produção.",401);
  if(path==="inscricoes"&&method==="GET"){
+  await cleanupTestMedia(e);
   const offset=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get("offset"))||0)));
   const list=await rows(e,"inscricoes?evento=eq.concurso-de-humor&select=id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_nome,video_tipo,video_bytes,foto_nome,foto_tipo,foto_bytes,aceite_foto,status&order=criado_em.desc,id.desc&limit=51&offset="+offset);
   return json({items:list.slice(0,50),next:list.length>50?offset+50:null});

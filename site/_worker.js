@@ -12,14 +12,15 @@ async function sb(e,path,options={}){const r=await fetch(SB+path,{...options,hea
 async function db(e,path,body,method="POST"){const r=await sb(e,"/rest/v1/"+path,{method,headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)});return r.status===204||r.headers.get("Content-Length")==="0"?null:r.json()}
 async function rows(e,path){return (await sb(e,"/rest/v1/"+path)).json()}
 function objectPath(key){return "/storage/v1/object/"+BUCKET+"/"+key.split("/").map(encodeURIComponent).join("/")}
-const ready=e=>Boolean(typeof e.RYNO_SUPABASE_SECRET==="string"&&e.RYNO_SUPABASE_SECRET.length>=20&&typeof e.RYNO_ADMIN_PASSWORD==="string"&&e.RYNO_ADMIN_PASSWORD.length>=16&&typeof e.RYNO_SESSION_SECRET==="string"&&e.RYNO_SESSION_SECRET.length>=32);
+const ready=e=>Boolean(typeof e.RYNO_SUPABASE_SECRET==="string"&&e.RYNO_SUPABASE_SECRET.length>=20&&typeof e.RYNO_ADMIN_PASSWORD==="string"&&e.RYNO_ADMIN_PASSWORD.length>=8);
 const enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
-async function sign(e,s){const k=await crypto.subtle.importKey("raw",enc.encode(e.RYNO_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",k,enc.encode(s)))}
+async function sign(e,s,purpose){const root=await crypto.subtle.importKey("raw",enc.encode(e.RYNO_SUPABASE_SECRET),"HKDF",false,["deriveKey"]);const k=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:enc.encode("ryno-producoes-v1"),info:enc.encode("ryno/"+purpose)},root,{name:"HMAC",hash:"SHA-256",length:256},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",k,enc.encode(s)))}
+async function signSession(e,s){return sign(e,JSON.stringify([s,e.RYNO_ADMIN_PASSWORD]),"session")}
 function equal(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
-async function session(req,e){if(!ready(e))return false;const token=(req.headers.get("Cookie")||"").split(/;\s*/).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1)||"";const p=token.split(".");if(p.length!==3||!/^\d{13}$/.test(p[0])||Number(p[0])<=Date.now()||!/^[a-f0-9-]{36}$/.test(p[1]))return false;return equal(await sign(e,p[0]+"."+p[1]),p[2])}
+async function session(req,e){if(!ready(e))return false;const token=(req.headers.get("Cookie")||"").split(/;\s*/).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1)||"";const p=token.split(".");if(p.length!==3||!/^\d{13}$/.test(p[0])||Number(p[0])<=Date.now()||!/^[a-f0-9-]{36}$/.test(p[1]))return false;return equal(await signSession(e,p[0]+"."+p[1]),p[2])}
 function cookie(v,age){return COOKIE+"="+v+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+age}
-async function limit(req,e,scope,period,max){const now=Date.now(),slot=Math.floor(now/period),ip=req.headers.get("CF-Connecting-IP")||"unknown",key=scope+":"+slot+":"+await sign(e,ip);const result=await db(e,"rpc/ryno_limite",{p_chave:key,p_expira:(slot+1)*period});return Number(result)<=max}
+async function limit(req,e,scope,period,max){const now=Date.now(),slot=Math.floor(now/period),ip=req.headers.get("CF-Connecting-IP")||"unknown",key=scope+":"+slot+":"+await sign(e,ip,"rate");const result=await db(e,"rpc/ryno_limite",{p_chave:key,p_expira:(slot+1)*period});return Number(result)<=max}
 async function isReady(e){if(!ready(e))return false;try{const event=await rows(e,"eventos?slug=eq.concurso-de-humor&select=slug&limit=1");if(!event.length)return false;await rows(e,"inscricoes?select=id&limit=1");await rows(e,"limites?select=chave&limit=1");await sb(e,"/storage/v1/bucket/"+BUCKET);return true}catch{return false}}
 const str=(d,k,n=200)=>{const v=d.get(k);return typeof v==="string"?v.trim().slice(0,n):""};
 function validAdult(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00Z");if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==s)return false;const today=new Date(Date.now()-3*3600000);const cutoff=new Date(Date.UTC(today.getUTCFullYear()-18,today.getUTCMonth(),today.getUTCDate()));return s<=cutoff.toISOString().slice(0,10)&&s>="1900-01-01"}
@@ -61,8 +62,8 @@ async function api(req,e,url){
   if(Number(req.headers.get("Content-Length")||0)>4096)return bad("Solicitação inválida.",413);
   let data;try{data=await req.json()}catch{return bad("Solicitação inválida.")}
   const password=typeof data.password==="string"?data.password:"";
-  if(password.length>512||!equal(await sign(e,password),await sign(e,e.RYNO_ADMIN_PASSWORD)))return bad("Senha incorreta.",401);
-  const value=(Date.now()+8*3600000)+"."+crypto.randomUUID();return json({ok:true},200,{"Set-Cookie":cookie(value+"."+await sign(e,value),28800)});
+  if(password.length>512||!equal(await sign(e,password,"password"),await sign(e,e.RYNO_ADMIN_PASSWORD,"password")))return bad("Senha incorreta.",401);
+  const value=(Date.now()+8*3600000)+"."+crypto.randomUUID();return json({ok:true},200,{"Set-Cookie":cookie(value+"."+await signSession(e,value),28800)});
  }
  if(path==="logout"&&method==="POST")return json({ok:true},200,{"Set-Cookie":cookie("",0)});
  if(path==="inscricoes"&&method==="POST")return upload(req,e,admin);

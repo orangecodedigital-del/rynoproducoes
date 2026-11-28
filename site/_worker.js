@@ -5,15 +5,22 @@ const OPEN=Date.parse("2026-12-07T00:00:00-03:00"), CLOSE=Date.parse("2026-12-18
 const MAX=20*1024*1024, COOKIE="__Host-ryno_producao";
 const json=(obj,status=200,extra={})=>new Response(JSON.stringify(obj),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extra}});
 const bad=(message,status=400)=>json({message},status);
-const ready=e=>Boolean(e.RYNO_DB&&e.RYNO_VIDEOS&&typeof e.RYNO_ADMIN_PASSWORD==="string"&&e.RYNO_ADMIN_PASSWORD.length>=16&&typeof e.RYNO_SESSION_SECRET==="string"&&e.RYNO_SESSION_SECRET.length>=32);
+const SB="https://xccodfmxyklkcdrfuggd.supabase.co";
+const BUCKET="ryno-videos";
+function sbHeaders(e,extra={}){const h=new Headers(extra);h.set("apikey",e.RYNO_SUPABASE_SECRET);if(e.RYNO_SUPABASE_SECRET.startsWith("eyJ"))h.set("Authorization","Bearer "+e.RYNO_SUPABASE_SECRET);return h}
+async function sb(e,path,options={}){const r=await fetch(SB+path,{...options,headers:sbHeaders(e,options.headers),redirect:"error"});if(!r.ok)throw Error("Supabase HTTP "+r.status);return r}
+async function db(e,path,body,method="POST"){const r=await sb(e,"/rest/v1/"+path,{method,headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body)});return r.status===204||r.headers.get("Content-Length")==="0"?null:r.json()}
+async function rows(e,path){return (await sb(e,"/rest/v1/"+path)).json()}
+function objectPath(key){return "/storage/v1/object/"+BUCKET+"/"+key.split("/").map(encodeURIComponent).join("/")}
+const ready=e=>Boolean(typeof e.RYNO_SUPABASE_SECRET==="string"&&e.RYNO_SUPABASE_SECRET.length>=20&&typeof e.RYNO_ADMIN_PASSWORD==="string"&&e.RYNO_ADMIN_PASSWORD.length>=16&&typeof e.RYNO_SESSION_SECRET==="string"&&e.RYNO_SESSION_SECRET.length>=32);
 const enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
 async function sign(e,s){const k=await crypto.subtle.importKey("raw",enc.encode(e.RYNO_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",k,enc.encode(s)))}
 function equal(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
 async function session(req,e){if(!ready(e))return false;const token=(req.headers.get("Cookie")||"").split(/;\s*/).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1)||"";const p=token.split(".");if(p.length!==3||!/^\d{13}$/.test(p[0])||Number(p[0])<=Date.now()||!/^[a-f0-9-]{36}$/.test(p[1]))return false;return equal(await sign(e,p[0]+"."+p[1]),p[2])}
 function cookie(v,age){return COOKIE+"="+v+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+age}
-async function limit(req,e,scope,period,max){const now=Date.now(),slot=Math.floor(now/period),ip=req.headers.get("CF-Connecting-IP")||"unknown",key=scope+":"+slot+":"+await sign(e,ip);const result=await e.RYNO_DB.prepare("INSERT INTO limites(chave,quantidade,expira) VALUES (?,1,?) ON CONFLICT(chave) DO UPDATE SET quantidade=quantidade+1 RETURNING quantidade").bind(key,(slot+1)*period).first();return Number(result.quantidade)<=max}
-async function isReady(e){if(!ready(e))return false;try{await e.RYNO_DB.prepare("SELECT id FROM inscricoes LIMIT 1").first();await e.RYNO_DB.prepare("SELECT chave FROM limites LIMIT 1").first();return true}catch{return false}}
+async function limit(req,e,scope,period,max){const now=Date.now(),slot=Math.floor(now/period),ip=req.headers.get("CF-Connecting-IP")||"unknown",key=scope+":"+slot+":"+await sign(e,ip);const result=await db(e,"rpc/ryno_limite",{p_chave:key,p_expira:(slot+1)*period});return Number(result)<=max}
+async function isReady(e){if(!ready(e))return false;try{const event=await rows(e,"eventos?slug=eq.concurso-de-humor&select=slug&limit=1");if(!event.length)return false;await rows(e,"inscricoes?select=id&limit=1");await rows(e,"limites?select=chave&limit=1");await sb(e,"/storage/v1/bucket/"+BUCKET);return true}catch{return false}}
 const str=(d,k,n=200)=>{const v=d.get(k);return typeof v==="string"?v.trim().slice(0,n):""};
 function validAdult(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00Z");if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==s)return false;const today=new Date(Date.now()-3*3600000);const cutoff=new Date(Date.UTC(today.getUTCFullYear()-18,today.getUTCMonth(),today.getUTCDate()));return s<=cutoff.toISOString().slice(0,10)&&s>="1900-01-01"}
 async function upload(req,e,admin){
@@ -34,11 +41,11 @@ async function upload(req,e,admin){
  const bytes=new Uint8Array(await v.slice(0,16).arrayBuffer()),box=String.fromCharCode(...bytes.slice(4,8));
  if(v.type==="video/webm"?!(bytes[0]===26&&bytes[1]===69&&bytes[2]===223&&bytes[3]===163):!["ftyp","wide","moov","mdat","free","skip"].includes(box))return bad("O arquivo não parece ser um vídeo válido.");
  const id=crypto.randomUUID(),key="concurso/"+id+"."+types[v.type],created=new Date().toISOString();
- await e.RYNO_VIDEOS.put(key,await v.arrayBuffer(),{httpMetadata:{contentType:v.type}});
+ await sb(e,objectPath(key),{method:"POST",headers:{"Content-Type":v.type,"x-upsert":"false"},body:await v.arrayBuffer()});
  try{
   if(Date.now()>=CLOSE)throw Error("closed");
-  await e.RYNO_DB.prepare("INSERT INTO inscricoes(id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_key,video_nome,video_tipo,video_bytes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,created,teste?1:0,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,"2.1",1,1,d.get("novidades")==="sim"?1:0,key,str({get:()=>v.name},"",180)||"video."+types[v.type],v.type,v.size).run();
- }catch(err){try{await e.RYNO_VIDEOS.delete(key)}catch{}if(err.message==="closed")return bad("Inscrições encerradas.",403);throw err}
+  await db(e,"inscricoes",{id,evento:"concurso-de-humor",criado_em:created,teste:teste?1:0,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento:"2.1",aceite_regulamento:1,aceite_imagem:1,novidades:d.get("novidades")==="sim"?1:0,video_key:key,video_nome:str({get:()=>v.name},"",180)||"video."+types[v.type],video_tipo:v.type,video_bytes:v.size});
+ }catch(err){try{await sb(e,"/storage/v1/object/"+BUCKET,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[key]})})}catch{}if(err.message==="closed")return bad("Inscrições encerradas.",403);throw err}
  return json({protocolo:id,teste},201);
 }
 async function api(req,e,url){
@@ -62,16 +69,19 @@ async function api(req,e,url){
  if(!admin)return bad("Acesso restrito à produção.",401);
  if(path==="inscricoes"&&method==="GET"){
   const offset=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get("offset"))||0)));
-  const rows=await e.RYNO_DB.prepare("SELECT id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_nome,video_tipo,video_bytes,status FROM inscricoes ORDER BY criado_em DESC,id DESC LIMIT 51 OFFSET ?").bind(offset).all();
-  const list=rows.results||[];return json({items:list.slice(0,50),next:list.length>50?offset+50:null});
+  const list=await rows(e,"inscricoes?evento=eq.concurso-de-humor&select=id,criado_em,teste,nome,artistico,whatsapp,email,nascimento,cidade,instagram,modalidade,versao_regulamento,aceite_regulamento,aceite_imagem,novidades,video_nome,video_tipo,video_bytes,status&order=criado_em.desc,id.desc&limit=51&offset="+offset);
+  return json({items:list.slice(0,50),next:list.length>50?offset+50:null});
  }
  const match=path.match(/^video\/([a-f0-9-]{36})$/);
  if(match&&["GET","HEAD"].includes(method)){
-  const item=await e.RYNO_DB.prepare("SELECT video_key,video_tipo FROM inscricoes WHERE id=?").bind(match[1]).first();if(!item)return bad("Vídeo não encontrado.",404);
-  const object=await e.RYNO_VIDEOS.get(item.video_key,req.headers.has("Range")?{range:req.headers}:{});if(!object)return bad("Vídeo não encontrado.",404);
-  const h=new Headers({"Content-Type":item.video_tipo,"Cache-Control":"private, no-store","Accept-Ranges":"bytes","X-Content-Type-Options":"nosniff","Content-Disposition":"inline"});
-  let code=200;if(object.range&&Number.isFinite(object.range.offset)&&Number.isFinite(object.range.length)){code=206;h.set("Content-Range","bytes "+object.range.offset+"-"+(object.range.offset+object.range.length-1)+"/"+object.size);h.set("Content-Length",String(object.range.length))}else h.set("Content-Length",String(object.size));
-  return new Response(method==="HEAD"?null:object.body,{status:code,headers:h});
+  const item=(await rows(e,"inscricoes?evento=eq.concurso-de-humor&id=eq."+encodeURIComponent(match[1])+"&select=video_key,video_tipo&limit=1"))[0];if(!item)return bad("Vídeo não encontrado.",404);
+  const hIn=new Headers();if(req.headers.has("Range"))hIn.set("Range",req.headers.get("Range"));
+  const object=await fetch(SB+"/storage/v1/object/authenticated/"+BUCKET+"/"+item.video_key.split("/").map(encodeURIComponent).join("/"),{method,headers:sbHeaders(e,hIn),redirect:"error"});
+  if(object.status===404)return bad("Vídeo não encontrado.",404);
+  if(!object.ok&&object.status!==416)return bad("Não foi possível carregar o vídeo.",502);
+  const h=new Headers({"Content-Type":item.video_tipo,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline"});
+  for(const k of ["Content-Range","Content-Length","Accept-Ranges"]){const val=object.headers.get(k);if(val)h.set(k,val)}
+  return new Response(method==="HEAD"?null:object.body,{status:object.status,headers:h});
  }
  return bad("Rota não encontrada.",404);
 }

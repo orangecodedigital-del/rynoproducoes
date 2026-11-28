@@ -16,5 +16,5 @@ Não colocar segredos no GitHub, no HTML nem em mensagens. Redeploy após salvar
 2. Abrir /concurso-de-humor/producao/, entrar e fazer inscrição de teste.
 3. Conferir protocolo, registro marcado TESTE e reprodução do vídeo.
 4. Confirmar que acesso anônimo à listagem e aos vídeos retorna 401.
-5. Confirmar regulamento final antes de abrir inscrições de 01/12 a 18/12/2026.
+5. Confirmar regulamento final antes de abrir inscrições de 28/11 a 18/12/2026.
 O limite de armazenamento Free é compartilhado e deve ser monitorado. A duração do vídeo é validada no navegador e deve ser conferida pela produção. Nenhum teste real foi executado ainda.
